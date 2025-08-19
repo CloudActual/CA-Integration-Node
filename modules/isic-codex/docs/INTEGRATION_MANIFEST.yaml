@@ -1,0 +1,36 @@
+module: isic-codex
+owner: pacific-integrations
+version: 0.1.0
+inputs:
+  - name: isic_sections_seed
+    type: embedded
+    schema:
+      - {name: Section, type: string}
+      - {name: Name, type: string}
+process:
+  entrypoint: scripts/generate_isic_codex.py
+  language: python
+  python: "3.11"
+outputs:
+  - path: outputs/isic_sections.csv
+    format: csv
+    contract:
+      columns: [Section, Name]
+  - path: outputs/isic_sections.xlsx
+    format: xlsx
+    contract:
+      sheets:
+        - name: ISIC_Rev4_Sections
+          columns: [Section, Name]
+  - path: outputs/isic_counts.png
+    format: png
+ci:
+  workflow: .github/workflows/isic-codex.yml
+  artifacts: ["modules/isic-codex/outputs/*"]
+dependencies:
+  python:
+    - pandas==2.2.2
+    - matplotlib==3.8.4
+    - XlsxWriter==3.2.0
+roadmap_refs:
+  - docs/ROADMAP.md
